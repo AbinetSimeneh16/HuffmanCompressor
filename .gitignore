@@ -3,3 +3,7 @@ __pycache__/
 *.pyc
 .vscode/
 test_output.bin
+*.huf
+sample.txt
+empty.txt
+single.txt
