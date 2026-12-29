@@ -13,3 +13,5 @@ banana.txt
 binary.txt
 repeated.txt
 restored.txt
+cli_restored.txt
+invalid_output.txt
