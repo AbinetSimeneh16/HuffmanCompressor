@@ -1,7 +1,7 @@
 
 import heapq
 from huffman_node import HuffmanNode
-
+from bit_reader import BitReader
 
 def count_frequencies(data):
 
@@ -71,3 +71,100 @@ def generate_codes(root):
         traverse(root, "")
 
     return codes
+
+# Decompressor
+def read_header(file):
+
+    signature = file.readline()
+
+    if signature != b"HUF1\n":
+        raise ValueError("Invalid file signature")
+
+    line = file.readline()
+
+    if not line:
+        raise ValueError("Missing distinct byte count")
+
+    try:
+        distinct_count = int(line.decode("ascii").strip())
+    except (ValueError, UnicodeDecodeError):
+        raise ValueError("Invalid distinct byte count")
+
+    if distinct_count < 0 or distinct_count > 256:
+        raise ValueError("Invalid distinct byte count")
+
+    frequencies = {}
+
+    for i in range(distinct_count):
+
+        line = file.readline()
+
+        if not line:
+            raise ValueError("Missing frequency table entry")
+
+        try:
+            byteval, frequency = map(
+                int,
+                line.decode("ascii").split()
+            )
+        except (ValueError, UnicodeDecodeError):
+            raise ValueError("Invalid frequency table entry")
+
+        if byteval < 0 or byteval > 255 or frequency <= 0:
+            raise ValueError("Invalid frequency table entry")
+
+        if byteval in frequencies:
+            raise ValueError("Duplicate byte in frequency table")
+
+        frequencies[byteval] = frequency
+
+    if list(frequencies) != sorted(frequencies):
+        raise ValueError("Frequency table is not sorted")
+
+    return frequencies
+def decode_data(file, root, frequencies):
+
+    total_bytes = sum(frequencies.values())
+    decoded = bytearray()
+
+    if root is None:
+        return decoded
+
+    if root.is_leaf():
+        return bytes([root.byteval]) * total_bytes
+
+    reader = BitReader(file)
+    current = root
+
+    while len(decoded) < total_bytes:
+
+        bit = reader.read_bit()
+
+        if bit is None:
+            raise ValueError("Compressed payload ended prematurely")
+
+        if bit == 0:
+            current = current.left
+        else:
+            current = current.right
+
+        if current.is_leaf():
+            decoded.append(current.byteval)
+            current = root
+
+    return decoded
+def decompress_file(input_path, output_path):
+
+    with open(input_path, "rb") as file:
+
+        frequencies = read_header(file)
+
+        root = build_huffman_tree(frequencies)
+
+        decoded = decode_data(file, root, frequencies)
+
+    with open(output_path, "wb") as file:
+        file.write(decoded)
+
+    print("Decompression successful!")
+    print("Restored size:", len(decoded), "bytes")
