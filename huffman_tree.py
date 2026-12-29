@@ -50,3 +50,24 @@ def build_huffman_tree(f):
         )
 
     return heapq.heappop(heap)[2]
+
+def generate_codes(root):
+
+    codes = {}
+
+    def traverse(node, code):
+
+        if node is None:
+            return
+
+        if node.is_leaf():
+            codes[node.byteval] = code
+            return
+
+        traverse(node.left, code + "0")
+        traverse(node.right, code + "1")
+
+    if root is not None:
+        traverse(root, "")
+
+    return codes
