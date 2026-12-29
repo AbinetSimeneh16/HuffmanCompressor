@@ -7,3 +7,9 @@ test_output.bin
 sample.txt
 empty.txt
 single.txt
+*.restored
+abcd.txt
+banana.txt
+binary.txt
+repeated.txt
+restored.txt
