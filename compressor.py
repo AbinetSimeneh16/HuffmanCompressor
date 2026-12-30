@@ -1,7 +1,10 @@
+import os
+
 from huffman_tree import count_frequencies, build_huffman_tree, generate_codes
 from bit_writer import BitWriter
-def write_header(file, frequencies):
 
+
+def write_header(file, frequencies):
     file.write(b"HUF1\n")
 
     file.write(str(len(frequencies)).encode("ascii") + b"\n")
@@ -11,10 +14,14 @@ def write_header(file, frequencies):
 
         line = f"{byteval} {frequency}\n"
         file.write(line.encode("ascii"))
+
+
 def compress_file(input_path, output_path):
 
     with open(input_path, "rb") as file:
         data = file.read()
+
+    original_size = len(data)
 
     frequencies = count_frequencies(data)
     root = build_huffman_tree(frequencies)
@@ -34,4 +41,17 @@ def compress_file(input_path, output_path):
 
             writer.finish()
 
-    print("Huffman codes:", codes)
+    archive_size = os.path.getsize(output_path)
+
+    print("Compression successful!")
+    print(f"Original size: {original_size} bytes")
+    print(f"Archive size: {archive_size} bytes")
+
+    if original_size == 0:
+        print("Percentage saved: N/A (empty file)")
+    else:
+        percentage_saved = (
+            1 - archive_size / original_size
+        ) * 100
+
+        print(f"Percentage saved: {percentage_saved:.2f}%")

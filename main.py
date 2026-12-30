@@ -44,5 +44,9 @@ try:
 
 except FileNotFoundError as error:
     print(f"Error: File or directory not found: {error.filename}")
+
+except OSError as error:
+    print(f"Error: Could not read or write file: {error}")
+
 except ValueError as error:
     print(f"Error: Invalid Huffman archive: {error}")
